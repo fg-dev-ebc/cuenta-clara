@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { EclipseMap, MiracleDispenser, PlanetDepartures, SilenceAuction } from './classified-art.jsx'
+import { ProductImprint } from './product-ad-art.jsx'
 import './site-ads.css'
 
 const styles = [
@@ -153,11 +154,12 @@ function AdSlot({ index, campaign }) {
     style={{ '--ad-bg': background, '--ad-ink': ink, '--ad-accent': accent }}
     aria-label={classified ? `Clasificados del mañana: ${campaign.tag}` : `Anuncio: ${campaign.name}`}
   >
-    <header className="pitch-ad-label"><b>{classified ? 'LIBRE' : 'ADS'}</b><span>{classified ? 'ANÚNCIATE' : 'PUBLICIDAD'}</span><span>{String(index + 1).padStart(2, '0')}</span></header>
+    <header className="pitch-ad-label"><b>{classified ? 'LIBRE' : 'ADS'}</b><span>{classified ? 'ANÚNCIATE' : 'PUBLICIDAD'}</span><span className="pitch-ad-folio">{String(index + 1).padStart(2, '0')}</span></header>
     <div className="pitch-ad-art" aria-hidden="true">
       <span className="pitch-ad-cross">+</span>
       {classified ? <ClassifiedPrint classified={campaign} /> : <span className="pitch-ad-glyph" key={campaign.name}>{campaign.glyph}</span>}
       <canvas className="pitch-ad-canvas" width="320" height="320" />
+      {!classified && <ProductImprint model={campaign.model} edition={product + 1} />}
     </div>
     <div className="pitch-ad-creative" key={campaign.name}>
       <div className="pitch-ad-copy">

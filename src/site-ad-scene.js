@@ -10,6 +10,9 @@ function printLabel(campaign, number) {
   art.height = 256
   const ctx = art.getContext('2d')
   const [background, ink, accent] = campaign.colors
+  const edition = String(number).padStart(2, '0')
+  const ticket = campaign.model === 'ticket'
+  const labelWidth = ticket ? 365 : 458
   ctx.fillStyle = accent
   ctx.fillRect(0, 0, 512, 256)
   ctx.strokeStyle = ink
@@ -19,12 +22,30 @@ function printLabel(campaign, number) {
   ctx.fillRect(18, 18, 476, 45)
   ctx.fillStyle = ink
   ctx.font = 'bold 25px monospace'
-  ctx.fillText(`ADS / EDICIÓN ${String(number).padStart(2, '0')}`, 30, 50)
+  ctx.fillText(`ADS / EDICIÓN ${edition}`, 30, 50)
   ctx.font = '900 58px system-ui, sans-serif'
-  ctx.fillText(campaign.name, 27, 141, 458)
+  ctx.fillText(campaign.name, 27, 141, labelWidth)
   ctx.font = 'bold 22px monospace'
-  ctx.fillText(campaign.tag, 29, 180)
-  for (let x = 30; x < 478; x += 9) ctx.fillRect(x, 202, x % 4 + 2, 24)
+  ctx.fillText(campaign.tag, 29, 180, labelWidth)
+  for (let x = 30; x < 360; x += 9) ctx.fillRect(x, 202, x % 4 + 2, 24)
+  if (ticket) {
+    ctx.lineWidth = 2
+    ctx.setLineDash([7, 5])
+    ctx.beginPath()
+    ctx.moveTo(401, 64)
+    ctx.lineTo(401, 236)
+    ctx.stroke()
+    ctx.save()
+    ctx.translate(451, 150)
+    ctx.rotate(-Math.PI / 2)
+    ctx.textAlign = 'center'
+    ctx.fillText(`CONTROL ${edition}`, 0, 0)
+    ctx.restore()
+  } else {
+    ctx.fillRect(379, 198, 105, 33)
+    ctx.fillStyle = accent
+    ctx.fillText(`CC–${edition}`, 392, 222)
+  }
   const texture = new CanvasTexture(art)
   texture.colorSpace = SRGBColorSpace
   return texture
@@ -49,7 +70,8 @@ function buildProduct(campaign, index) {
     case 'can':
       add(new CylinderGeometry(.59, .61, 1.75, 48), [print, light, dark])
       for (const y of [-.86, .86]) add(new CylinderGeometry(.61, .61, .09, 40), dark, 0, y)
-      add(new BoxGeometry(.15, .06, .34), light, 0, .93)
+      add(new TorusGeometry(.12, .035, 8, 20), light, 0, .94, .07).rotation.x = Math.PI / 2
+      add(new CylinderGeometry(.045, .045, .035, 12), color, 0, .93, -.07)
       break
     case 'ticket':
       for (let layer = 0; layer < 3; layer++) {
@@ -63,6 +85,7 @@ function buildProduct(campaign, index) {
       for (const radius of [.48, .62, .76]) add(new TorusGeometry(radius, .017, 8, 48), color, 0, 0, .072)
       add(new CylinderGeometry(.39, .39, .02, 32), light, 0, 0, .08).rotation.x = Math.PI / 2
       add(new PlaneGeometry(.62, .31), print, 0, 0, .094)
+      add(new CylinderGeometry(.045, .045, .025, 16), dark, 0, 0, .11).rotation.x = Math.PI / 2
       break
     case 'bolt': {
       const shape = new Shape()
@@ -75,6 +98,7 @@ function buildProduct(campaign, index) {
       shape.closePath()
       add(new ExtrudeGeometry(shape, { depth: .23, bevelThickness: .055, bevelSize: .055, bevelSegments: 2 }), [light, color], 0, 0, -.12)
       add(new TorusGeometry(.99, .045, 8, 48), dark)
+      for (const x of [-.99, .99]) add(new BoxGeometry(.15, .24, .16), light, x, 0, 0)
       add(new PlaneGeometry(.62, .31), print, .35, -.65, .21)
       break
     }
