@@ -276,7 +276,7 @@ function IllustrativeReviewThread({ branch }) {
       <p className="review-body">Hola, Carlos. Hemos revisado las grabaciones de nuestras cámaras de seguridad correspondientes a la fecha y hora que mencionas. Las imágenes muestran que tú mismo colocaste el insecto en el plato.</p>
       <p className="review-body">Contamos con evidencia audiovisual de lo ocurrido y la hemos puesto a disposición de Cuenta Clara. Rechazamos categóricamente las afirmaciones de tu reseña.</p>
       <figure className="demo-evidence">
-        <figcaption className="eyebrow">Evidencia audiovisual adjunta</figcaption>
+        <figcaption className="eyebrow">Archivos adjuntos</figcaption>
         <video
           src="/assets/roach.mov#t=2"
           poster="/assets/roach-poster.jpg"
