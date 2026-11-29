@@ -103,9 +103,6 @@ body {
   .header-links .header-control > svg { padding: 0; border: 0; }
   .header-links [aria-current="page"] { border-bottom-width: 3px; }
 }
-@media (max-width: 420px) {
-  .site-header .brand-mark { display: none; }
-}
 .footer-index small { font: 500 .64rem var(--font-mono); letter-spacing: .04em; }
 .brand-divider { color: var(--blush); }
 :is(.button, .icon-button, .topic-pill, .picker-result), .admin-layout aside nav a {
@@ -266,9 +263,9 @@ input[type="file"]::file-selector-button {
   }
   .header-inner > .brand { grid-column: span 2; }
 }
-@media (max-width: 380px) {
-  .site-header .brand { font-size: 1.32rem; }
-  .site-header .brand-mark { width: 29px; height: 29px; }
+@media (max-width: 420px) {
+  .site-header .brand { font-size: 1.32rem; gap: .25rem; }
+  .site-header .brand-mark { width: 26px; height: 26px; }
 }
 @media (max-width: 640px) {
   .demo-reply .demo-signer { flex-direction: column; align-items: flex-start; }
