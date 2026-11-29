@@ -259,7 +259,7 @@ input[type="file"]::file-selector-button {
 @media (max-width: 760px) {
   .header-inner {
     min-height: 60px; gap: .25rem 0;
-    grid-template-columns: minmax(0, 1fr) 32px auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 24px auto minmax(0, 1fr);
   }
   .header-inner > .brand { grid-column: span 2; }
 }
