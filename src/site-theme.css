@@ -275,6 +275,8 @@ input[type="file"]::file-selector-button {
   border-inline-start: 2px dashed #bc94a6; background: #f5e6e9;
 }
 .demo-reply .eyebrow { color: var(--wine); }
+.demo-evidence { display: grid; gap: .4rem; margin: .25rem 0 0; max-width: min(100%, 34rem); }
+.demo-evidence video { display: block; width: 100%; max-height: 22rem; background: #241e24; border: 1px solid #bc94a6; }
 @container (min-width: 39rem) {
   .review-layout:has(.review-data) { grid-template-columns: minmax(0,1.45fr) minmax(15rem,1fr); gap: clamp(1rem,4cqw,3rem); }
   .review-layout .review-data { border-top: 0; border-inline-start: 1px dashed #b492a0; }

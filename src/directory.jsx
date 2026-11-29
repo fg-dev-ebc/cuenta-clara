@@ -275,6 +275,24 @@ function IllustrativeReviewThread({ branch }) {
       <h4 id="official-reply" className="eyebrow">Respuesta oficial del establecimiento</h4>
       <p className="review-body">Hola, Carlos. Hemos revisado las grabaciones de nuestras cámaras de seguridad correspondientes a la fecha y hora que mencionas. Las imágenes muestran que tú mismo colocaste el insecto en el plato.</p>
       <p className="review-body">Contamos con evidencia audiovisual de lo ocurrido y la hemos puesto a disposición de Cuenta Clara. Rechazamos categóricamente las afirmaciones de tu reseña.</p>
+      <figure className="demo-evidence">
+        <figcaption className="eyebrow">Evidencia audiovisual adjunta</figcaption>
+        <video
+          src="/assets/roach.mov#t=2"
+          poster="/assets/roach-poster.jpg"
+          controls
+          muted
+          playsInline
+          preload="metadata"
+          onLoadedMetadata={(event) => {
+            if (event.currentTarget.currentTime < 2) event.currentTarget.currentTime = 2
+          }}
+          onVolumeChange={(event) => {
+            if (!event.currentTarget.muted) event.currentTarget.muted = true
+          }}
+          aria-label="Grabación de seguridad adjunta por el establecimiento"
+        />
+      </figure>
     </section>
   </article>
 }
