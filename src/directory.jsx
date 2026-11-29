@@ -76,12 +76,13 @@ function ReviewPlaceholders() {
 }
 
 function CategoriesNav({ resource }) {
+  const topics = resource.data?.filter(({ slug }) => slug !== 'entorno' && slug !== 'entornos')
   return <div className="topics">
     <span className="eyebrow">EXPLORAR POR TEMA</span>
     <Status resource={resource} placeholder={<div className="topic-links" aria-hidden="true">
       {[0, 1, 2].map((index) => <span className="skeleton-block topic-skeleton" key={index} />)}
     </div>}>
-      <div className="topic-links">{resource.data?.map((category) => <Link key={category.id} to={`/establecimientos?category=${category.slug}`} className="topic-pill">{category.name}</Link>)}</div>
+      <div className="topic-links">{topics?.map((category) => <Link key={category.id} to={`/establecimientos?category=${category.slug}`} className="topic-pill">{category.name}</Link>)}</div>
     </Status>
   </div>
 }
@@ -151,11 +152,11 @@ function DirectorySection({ home = false, resource, categories, filters, update 
     <SectionHead number={home ? '03 / DIRECTORIO' : 'DIRECTORIO COLABORATIVO'} title="Establecimientos" description="Encuentra información por restaurante, sucursal o zona." />
     <div className="directory-tools">
       {!home && <SearchBar key={q} initial={q ?? ''} onSearch={(value) => update({ q: value, page: null })} />}
-      <label><span className="sr-only">Zona</span><select className="filter" value={zone || ''} onChange={(event) => update({ zone: event.target.value, page: null })}>
+      <label><span>Zona</span><select className="filter" value={zone || ''} onChange={(event) => update({ zone: event.target.value, page: null })}>
         <option value="">Todas las zonas</option>{zone && !resource.data?.zones.includes(zone) && <option value={zone}>{zone}</option>}
         {resource.data?.zones.map((value) => <option key={value}>{value}</option>)}
       </select></label>
-      {!home && <label><span className="sr-only">Categoría</span><select className="filter" value={category || ''} onChange={(event) => update({ category: event.target.value, page: null })}>
+      {!home && <label><span>Categoría</span><select className="filter" value={category || ''} onChange={(event) => update({ category: event.target.value, page: null })}>
         <option value="">Todas las categorías</option>{category && !categories.data?.some((item) => item.slug === category) && <option value={category}>{category}</option>}
         {categories.data?.map((item) => <option key={item.id} value={item.slug}>{item.name}</option>)}
       </select></label>}

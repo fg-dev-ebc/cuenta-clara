@@ -11,6 +11,7 @@ const paths = {
   comment: 'M21 4H3v14h4v3l5-3h9V4ZM7 9h10m-10 4h7',
   list: 'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',
   plus: 'M12 4v16M4 12h16',
+  person: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 8 0 0 1 16 0',
   menu: 'M3 6h18M3 12h18M3 18h18',
   close: 'm5 5 14 14M19 5 5 19',
   chevron: 'm6 9 6 6 6-6',
@@ -39,23 +40,20 @@ export function Brand() {
 
 export function Header() {
   const { user, client, account } = useAuth()
-  const [open, setOpen] = useState(false)
   const [logout, setLogout] = useState({})
   const profile = useRef(null)
   const location = useLocation()
   useEffect(() => {
-    setOpen(false)
     if (profile.current) profile.current.open = false
   }, [location.pathname])
   useEffect(() => {
-    if (!user) return
     const dismiss = (event) => {
       const menu = profile.current
       if (menu?.open && !menu.contains(event.target)) menu.open = false
     }
     document.addEventListener('pointerdown', dismiss)
     return () => document.removeEventListener('pointerdown', dismiss)
-  }, [Boolean(user)])
+  }, [])
   async function signOut() {
     setLogout({ busy: true })
     try {
@@ -71,39 +69,64 @@ export function Header() {
     <div className="shell header-inner">
       <Brand />
       <NavLink className="header-pitch" to="/pitch-hackathon" aria-label="Ver pitch">
-        <Icon name="play" size={16} />
+        <svg viewBox="0 0 76 58" width="76" height="58" aria-hidden="true" focusable="false">
+          <g className="pitch-slate">
+            <path fill="var(--wine)" d="M7 17h66v37H7z" />
+            <path fill="var(--ink)" stroke="var(--blush)" d="M4 14h66v37H4z" />
+            <path fill="currentColor" d="M7 24h60v17H7z" />
+            <path fill="var(--ink)" d="m11 27 9 5.5-9 5.5z" />
+            <path stroke="var(--ink)" d="M24 24v17" />
+            <text x="28" y="37" fill="var(--ink)">PITCH</text>
+            <path className="pitch-perforations" d="M8 46h58" stroke="var(--blush)" strokeWidth="2" strokeDasharray="4 4" />
+            <g className="pitch-hinge">
+              <path fill="var(--paper)" stroke="var(--ink)" d="M3 12h68v9H3z" />
+              <path fill="var(--ink)" d="m14 13-5 7h8l5-7zm17 0-5 7h8l5-7zm17 0-5 7h8l5-7zm17 0-5 7h8l2-3v-4z" />
+              <circle cx="7" cy="17" r="1.6" fill="var(--ink)" />
+            </g>
+          </g>
+        </svg>
       </NavLink>
-      <div className="header-end">
-        <button className="icon-button mobile-menu" type="button" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={open} aria-controls="nav"
-          onClick={() => { if (profile.current) profile.current.open = false; setOpen(!open) }}>Menú <Icon name={open ? 'close' : 'menu'} size={16} /></button>
-        <nav id="nav" className={`nav ${open ? 'is-open' : ''}`} aria-label="Principal">
-          <NavLink to="/establecimientos"><small aria-hidden="true">01</small> Explorar</NavLink>
-          {user ? <NavLink to="/mis-aportaciones"><small aria-hidden="true">02</small> Mis aportaciones</NavLink> : <NavLink to="/login"><small aria-hidden="true">02</small> Iniciar sesión</NavLink>}
-          <Link className="button button-dark header-cta" to="/publicar"><Icon name="plus" size={16} /> Publicar</Link>
+      <div className="header-actions">
+        <nav className="header-links" aria-label="Principal">
+          <NavLink className="header-control" to="/establecimientos" aria-label="Explorar" title="Explorar">
+            <Icon name="search" size={18} /><span className="header-label">Explorar</span>
+          </NavLink>
+          <NavLink className="header-control header-publish" to="/publicar" aria-label="Publicar" title="Publicar">
+            <Icon name="plus" size={18} /><span className="header-label">Publicar</span>
+          </NavLink>
         </nav>
-        {user && <details className="account-menu" ref={profile} onToggle={(event) => {
-          if (event.currentTarget.open) setOpen(false)
+        <details className="account-menu" ref={profile} onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
         }} onKeyDown={(event) => {
           if (event.key === 'Escape' && event.currentTarget.open) {
             event.currentTarget.open = false
             event.currentTarget.querySelector('summary')?.focus()
           }
         }}>
-          <summary className="account-trigger" aria-label="Mi perfil">
-            <Avatar id={account?.avatar_id} alias={account?.alias || user.name} />
-            <span className="account-label">Mi perfil</span><Icon name="chevron" size={15} />
+          <summary className="header-control account-trigger" aria-label={user ? 'Mi perfil' : 'Mi cuenta'}>
+            {user ? <Avatar id={account?.avatar_id} alias={account?.alias || user.name} /> : <>
+              <Icon className="header-guest-icon" name="person" size={18} />
+              <span className="header-label">Mi cuenta</span>
+            </>}
+            <Icon className="header-chevron" name="chevron" size={14} />
           </summary>
-          <nav className="account-dropdown" aria-label="Mi cuenta" onClick={(event) => {
-            if (event.target.closest('a') && profile.current) profile.current.open = false
+          <div className="account-dropdown" onClick={(event) => {
+            if (event.target.closest('a')) profile.current.open = false
           }}>
-            <NavLink to="/perfil"><Icon name="edit" size={16} /> Editar perfil</NavLink>
-            {account?.admin && <NavLink to="/admin/dashboard"><Icon name="admin" size={16} /> Administración</NavLink>}
-            <button className="account-logout" type="button" disabled={logout.busy} onClick={signOut}>
-              <Icon name="logout" size={16} /> {logout.busy ? 'Cerrando sesión…' : 'Cerrar sesión'}
-            </button>
-            {logout.error && <p className="muted" role="alert">{logout.error}</p>}
-          </nav>
-        </details>}
+            <nav aria-labelledby="header-account">
+              <p className="eyebrow" id="header-account">Mi cuenta</p>
+              {user ? <>
+                <NavLink to="/mis-aportaciones"><Icon name="list" /> Mis aportaciones</NavLink>
+                <NavLink to="/perfil"><Icon name="edit" /> Editar perfil</NavLink>
+                {account?.admin && <NavLink to="/admin/dashboard"><Icon name="admin" /> Administración</NavLink>}
+                <button className="account-logout" type="button" disabled={logout.busy} onClick={signOut}>
+                  <Icon name="logout" /> {logout.busy ? 'Cerrando sesión…' : 'Cerrar sesión'}
+                </button>
+                {logout.error && <p className="muted" role="alert">{logout.error}</p>}
+              </> : <NavLink to="/login"><Icon name="arrow" /> Iniciar sesión</NavLink>}
+            </nav>
+          </div>
+        </details>
       </div>
     </div>
   </header>
