@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { EclipseMap, MiracleDispenser, PlanetDepartures, SilenceAuction } from './classified-art.jsx'
 import './site-ads.css'
 
 const styles = [
@@ -56,26 +57,106 @@ const campaigns = [
   ['Humanidad Legacy', 'Servicio de migración para abandonar definitivamente la especie humana.', 'MIGRACIÓN / LEGACY'],
 ].map(([name, line, tag], index) => ({ name, line, tag, ...styles[index % styles.length] }))
 
+const classifieds = [
+  {
+    model: 'cryo', name: 'Anúnciate aquí.', line: 'Tu paciente puede esperar cien años. Tu competencia, no.',
+    tag: 'ESPACIO LIBRE PARA CRIOGÉNESIS', mark: '−196 °C', stamp: 'VACANTE',
+    colors: ['#c6f2ff', '#112632', '#effbff'],
+  },
+  {
+    model: 'lab', name: 'Anuncia tu laboratorio genético aquí.', line: 'Llega a tus clientes antes de que nazcan.',
+    tag: 'SE ACEPTAN ANUNCIOS HEREDITARIOS', mark: 'PRÓXIMA', stamp: 'GENERACIÓN',
+    colors: ['#e4f94f', '#20230f', '#fffbd7'],
+  },
+  {
+    model: 'broadcast', name: 'Patrocina el fin.', line: 'La última emisión sigue teniendo corte comercial.',
+    tag: 'ÚLTIMA SEÑAL ▪ SE BUSCA PATROCINADOR', mark: '00:00', stamp: 'EN DIRECTO',
+    colors: ['#201c29', '#fff7e4', '#342a42'],
+  },
+  {
+    model: 'eclipse', name: 'Este eclipse tiene dueño.', line: 'Siete minutos sin sol. Ni uno sin publicidad.',
+    tag: 'SE ALQUILA LA SOMBRA ▪ TARIFA POR MINUTO DE OSCURIDAD', art: EclipseMap,
+    colors: ['#fff3cc', '#201e1a', '#ff752b'],
+  },
+  {
+    model: 'auction', name: 'El último silencio.', line: 'Tres segundos sin anuncios. Presentados por su marca.',
+    tag: 'LOTE 001 ▪ SILENCIO ORIGINAL ▪ PRECIO DE SALIDA: UNA PALABRA', art: SilenceAuction,
+    colors: ['#fff1d6', '#621e31', '#f4dcb5'],
+  },
+  {
+    model: 'departures', name: 'Ponle tu nombre al planeta B.', line: 'La Tierra no tuvo patrocinador oficial. No repitamos el error.',
+    tag: 'DERECHOS DE NOMBRE DISPONIBLES ▪ EL EQUIPAJE FACTURADO LLEGARÁ EN 800 AÑOS', art: PlanetDepartures,
+    colors: ['#191710', '#f9ba50', '#29251d'],
+  },
+  {
+    model: 'miracles', name: 'Su milagro está en la fila.', line: 'Anuncie aquí mientras alguien espera una señal.',
+    tag: 'VENTANILLA DE MILAGROS ▪ TENGA SU DESEO A LA MANO ▪ NO SE GUARDAN TURNOS', art: MiracleDispenser,
+    colors: ['#b7d1da', '#142c43', '#fff1cd'],
+  },
+]
+
 const placements = [3900, 5400, 6900, 4700, 6100, 7600]
 const railSlots = 4
 const frameInterval = 1000 / 30
-const campaignAt = (index, rotation) => (index * 7 + rotation * 13) % campaigns.length
 
-function AdSlot({ index, rotation }) {
-  const campaign = campaigns[campaignAt(index, rotation)]
+function makeAdPicker(catalog) {
+  const plays = new Map(catalog.map(ad => [ad, 0]))
+  const lastInSlot = []
+  return (index, slots) => {
+    const available = catalog.filter(ad => !slots.includes(ad) && ad !== lastInSlot[index])
+    if (!available.length) return null
+    const lowest = Math.min(...available.map(ad => plays.get(ad)))
+    const candidates = available.filter(ad => plays.get(ad) === lowest)
+    const ad = candidates[Math.floor(Math.random() * candidates.length)]
+    plays.set(ad, lowest + 1)
+    lastInSlot[index] = ad
+    return ad
+  }
+}
+
+function createAdRotation() {
+  const slots = []
+  const pickClassified = makeAdPicker(classifieds)
+  const pickProduct = makeAdPicker(campaigns)
+  function deal(index, turn, visibleIndices) {
+    const row = Math.floor(index / 2)
+    const classifiedTurn = (row + turn) % 2 === index % 2
+    const occupied = visibleIndices ? slots.filter((_, i) => visibleIndices.has(i)) : slots
+    const classified = classifiedTurn ? pickClassified(index, occupied) : null
+    const next = classified ?? pickProduct(index, occupied)
+    // A slot hidden at this breakpoint must not reserve its poster indefinitely.
+    const previousOwner = slots.indexOf(next)
+    if (previousOwner !== -1) slots[previousOwner] = slots[index]
+    slots[index] = next
+  }
+  for (let index = 0; index < railSlots * 2; index++) deal(index, 0)
+  return { slots, deal }
+}
+
+function ClassifiedPrint({ classified }) {
+  const Artwork = classified.art
+  if (Artwork) return <svg className="classified-scene" viewBox="0 0 180 112" aria-hidden="true" focusable="false"><Artwork /></svg>
+  return <div className="classified-print"><strong>{classified.mark}</strong><span>{classified.stamp}</span></div>
+}
+
+function AdSlot({ index, campaign }) {
+  const product = campaigns.indexOf(campaign)
+  const classified = product === -1
   const [background, ink, accent] = campaign.colors
 
   return <section
     className="pitch-ad"
     data-ad-slot={index}
+    data-ad-product={classified ? undefined : product}
+    data-classified={classified ? '' : undefined}
     data-ad-model={campaign.model}
     style={{ '--ad-bg': background, '--ad-ink': ink, '--ad-accent': accent }}
-    aria-label={`Anuncio: ${campaign.name}`}
+    aria-label={classified ? `Clasificados del mañana: ${campaign.tag}` : `Anuncio: ${campaign.name}`}
   >
-    <header className="pitch-ad-label"><b>ADS</b><span>PUBLICIDAD</span><span>{String(index + 1).padStart(2, '0')}</span></header>
+    <header className="pitch-ad-label"><b>{classified ? 'LIBRE' : 'ADS'}</b><span>{classified ? 'ANÚNCIATE' : 'PUBLICIDAD'}</span><span>{String(index + 1).padStart(2, '0')}</span></header>
     <div className="pitch-ad-art" aria-hidden="true">
       <span className="pitch-ad-cross">+</span>
-      <span className="pitch-ad-glyph" key={campaign.name}>{campaign.glyph}</span>
+      {classified ? <ClassifiedPrint classified={campaign} /> : <span className="pitch-ad-glyph" key={campaign.name}>{campaign.glyph}</span>}
       <canvas className="pitch-ad-canvas" width="320" height="320" />
     </div>
     <div className="pitch-ad-creative" key={campaign.name}>
@@ -97,7 +178,8 @@ export function SiteAds({ children }) {
   const playback = useRef(null)
   const [repeats, setRepeats] = useState(2)
   // const [paused, setPaused] = useState(false)
-  const [rotations, setRotations] = useState({})
+  const [rotation] = useState(createAdRotation)
+  const [ads, setAds] = useState(() => rotation.slots.slice())
 
   useLayoutEffect(() => {
     const tracks = [...layout.current.querySelectorAll('.pitch-ad-track')]
@@ -139,28 +221,28 @@ export function SiteAds({ children }) {
       if (lastTime && delta < frameInterval - 1) return
       lastTime = time
       let changed = false
-      const activeClocks = new Set()
-      for (const slot of visible) {
-        const clock = clocks[slot.index]
-        if (activeClocks.has(clock)) continue
-        activeClocks.add(clock)
+      const visibleIndices = new Set()
+      for (const slot of visible) visibleIndices.add(slot.index)
+      for (const index of visibleIndices) {
+        const clock = clocks[index]
         clock.elapsed += delta
-        const rotation = Math.floor(clock.elapsed / clock.duration)
-        if (rotation !== clock.rotation) {
-          clock.rotation = rotation
+        const turn = Math.floor(clock.elapsed / clock.duration)
+        if (turn !== clock.rotation) {
+          clock.rotation = turn
+          rotation.deal(index, turn, visibleIndices)
           changed = true
         }
       }
       for (const slot of visible) {
-        const { elapsed, rotation, duration } = clocks[slot.index]
+        const { elapsed, duration } = clocks[slot.index]
         const progress = elapsed % duration / duration
         slot.element.style.setProperty('--ad-progress', progress)
-        if (scene) {
-          const campaign = campaignAt(slot.index, rotation)
-          slot.canvas.toggleAttribute('data-ready', scene.draw(slot.canvas, campaign, elapsed / 1000, progress, slot.index))
+        const product = slot.element.dataset.adProduct
+        if (scene && product !== undefined) {
+          slot.canvas.toggleAttribute('data-ready', scene.draw(slot.canvas, Number(product), elapsed / 1000, progress, slot.index))
         }
       }
-      if (changed) setRotations(clocks.map(clock => clock.rotation))
+      if (changed) setAds(rotation.slots.slice())
     }
 
     function syncPlayback() {
@@ -233,7 +315,7 @@ export function SiteAds({ children }) {
       rails.forEach(element => element.removeAttribute('data-running'))
       playback.current = null
     }
-  }, [])
+  }, [rotation])
 
   // useEffect(() => { playback.current?.pause(paused) }, [paused])
   useEffect(() => { playback.current?.syncSlots() }, [repeats])
@@ -244,7 +326,7 @@ export function SiteAds({ children }) {
         {Array.from({ length: repeats }, (_, repeat) => <div className="pitch-ad-repeat" key={repeat} aria-hidden={repeat > 0 || undefined}>
           {Array.from({ length: railSlots }, (_, row) => {
             const index = row * 2 + side
-            return <AdSlot key={index} index={index} rotation={rotations[index] ?? 0} />
+            return <AdSlot key={index} index={index} campaign={ads[index]} />
           })}
         </div>)}
       </div>
