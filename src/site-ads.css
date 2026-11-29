@@ -215,6 +215,20 @@
   background: linear-gradient(to right, #fff7e4 0 16%, #ffe554 16% 33%, #53e7e4 33% 50%,
     #78dc61 50% 66%, #eb73c4 66% 83%, #3765db 83%);
 }
+.pitch-ad[data-ad-model="broadcast"] .pitch-ad-art::before {
+  inset: 6px; opacity: 1; border: 0;
+  background:
+    linear-gradient(currentColor, currentColor) left top / 12px 2px,
+    linear-gradient(currentColor, currentColor) left top / 2px 9px,
+    linear-gradient(currentColor, currentColor) right top / 12px 2px,
+    linear-gradient(currentColor, currentColor) right top / 2px 9px;
+  background-repeat: no-repeat; color: var(--ad-bg);
+}
+.pitch-ad[data-ad-model="broadcast"] .pitch-ad-art::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 6px;
+  border-top: 1px solid var(--ad-bg);
+  background: linear-gradient(90deg, #fff 20%, #c3c3c3 20% 40%, #858585 40% 60%, #454545 60% 80%, #101010 80%);
+}
 .pitch-ad[data-ad-model="broadcast"] .classified-print {
   padding: .25rem .5rem; background: var(--ad-bg); box-shadow: 3px 3px 0 var(--ad-ink);
 }
@@ -230,6 +244,7 @@
 .classified-scene .departure-standby, .classified-scene .miracle-seven { opacity: 0; }
 .auction-wave { transform-origin: 90px 30px; }
 .auction-gavel { transform-origin: 147px 66px; }
+.auction-needle { transform-box: fill-box; transform-origin: right bottom; }
 .departure-brand, .departure-standby { transform-origin: 61px 89px; }
 .pitch-ad[data-ad-model="departures"] .pitch-ad-copy p { color: #fff1cc; }
 .miracle-ticket { transform-origin: 90px 62px; }
@@ -242,15 +257,19 @@
   .bid-2 { --cue-offset: .12s; }
   .bid-3 { --cue-offset: .24s; }
   .auction-wave { --cue: auction-silence; }
+  .auction-needle { --cue: auction-meter; }
   .auction-gavel { --cue: auction-strike; }
   .auction-sold { --cue: classified-reveal; --cue-offset: .14s; }
   .departure-standby { --cue: departure-flip-out; }
   .departure-brand { --cue: departure-flip-in; }
+  .departure-beacon { --cue: departure-route; }
   .miracle-seven { --cue: classified-hide; }
   .miracle-eight { --cue: classified-reveal; }
+  .miracle-lamp { --cue: miracle-ready; }
   .miracle-ticket { --cue: miracle-feed; }
   .classified-scene :is(.eclipse-moon, .eclipse-seal, .auction-bid, .auction-wave, .auction-gavel, .auction-sold,
-                        .departure-standby, .departure-brand, .miracle-seven, .miracle-eight, .miracle-ticket) {
+                        .auction-needle, .departure-standby, .departure-brand, .departure-beacon, .miracle-seven,
+                        .miracle-eight, .miracle-ticket, .miracle-lamp) {
     animation: var(--cue) 1s ease-in-out both paused;
     animation-delay: calc(var(--cue-offset, 0s) - var(--ad-progress, 0) * 1s);
   }
@@ -267,6 +286,18 @@
   36%, 100% { transform: translateY(0); }
 }
 @keyframes auction-silence { 0%, 58% { transform: scaleY(1); } 62%, 100% { transform: scaleY(.05); } }
+@keyframes auction-meter {
+  0%, 28% { transform: rotate(55deg); }
+  16%, 57% { transform: rotate(112deg); }
+  64%, 100% { transform: rotate(0); }
+}
+@keyframes departure-route {
+  0%, 12% { transform: translate(-31px, 15px); }
+  28% { transform: translate(-23px, 10px); }
+  44% { transform: translate(-15px, 13px); }
+  74%, 100% { transform: translate(0); }
+}
+@keyframes miracle-ready { 0%, 51% { fill: #406761; } 53%, 100% { fill: #bcf5bb; } }
 @keyframes auction-strike {
   0%, 43% { transform: rotate(0); }
   53% { transform: rotate(20deg); }
