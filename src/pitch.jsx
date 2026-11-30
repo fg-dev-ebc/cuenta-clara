@@ -42,7 +42,7 @@ export function PitchPage() {
         window.clearInterval(timer)
         setPhase('revealing')
       }
-    }, 8)
+    }, 4)
     return () => window.clearInterval(timer)
   }, [phase])
 
